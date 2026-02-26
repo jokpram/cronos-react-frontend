@@ -1,0 +1,39 @@
+﻿node.exe : (node:12888) 
+ExperimentalWarning: 
+CommonJS module C:\Users\A
+SUS\AppData\Roaming\npm\no
+de_modules\npm\node_module
+s\debug\src\node.js is 
+loading ES Module C:\Users
+\ASUS\AppData\Roaming\npm\
+node_modules\npm\node_modu
+les\supports-color\index.j
+s using require().
+At C:\Program 
+Files\nodejs\npx.ps1:29 
+char:3
++   & $NODE_EXE 
+$NPX_CLI_JS $args
++   ~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~
+    + CategoryInfo        
+      : NotSpecified: ((  
+  node:12888) Ex...sing   
+  require().:String) [    
+], RemoteException
+    + FullyQualifiedError 
+   Id : NativeCommandErr  
+  or
+ 
+Support for loading ES 
+Module in require() is an 
+experimental feature and 
+might change at any time
+(Use `node 
+--trace-warnings ...` to 
+show where the warning 
+was created)
+src/components/Navbar.tsx(13,11): error TS6133: 'cartItems' is declared but its value is never read.
+src/i18n/id.ts(3,7): error TS2741: Property 'chat' is missing in type '{ nav: { traceability: string; marketplace: string; features: string; console: string; accessPortal: string; openDashboard: string; signOut: string; loginToCore: string; }; landing: { badge: string; ... 27 more ...; footerTagline: string; }; ... 11 more ...; circular: { ...; }; }' but required in type '{ nav: { traceability: string; marketplace: string; features: string; console: string; accessPortal: string; openDashboard: string; signOut: string; loginToCore: string; }; landing: { badge: string; ... 27 more ...; footerTagline: string; }; ... 12 more ...; chat: { ...; }; }'.
+src/pages/TraceabilityPage.tsx(3,5): error TS6133: 'Search' is declared but its value is never read.
+src/pages/TraceabilityPage.tsx(17,5): error TS6133: 'Cpu' is declared but its value is never read.
