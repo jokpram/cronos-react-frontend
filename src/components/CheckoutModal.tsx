@@ -1,16 +1,17 @@
 import React, { useState } from 'react';
 import {
     X,
-    CreditCard,
     ShoppingBag,
+    CheckCircle2,
+    CreditCard,
     ArrowRight,
     Loader2,
-    CheckCircle2,
-    AlertCircle
+    Wallet
 } from 'lucide-react';
 import { useCartStore } from '../store/useCartStore';
 import { useAuthStore } from '../store/useAuthStore';
 import axios from '../api/axios';
+import toast from 'react-hot-toast';
 
 interface CheckoutModalProps {
     isOpen: boolean;
@@ -19,45 +20,68 @@ interface CheckoutModalProps {
 
 const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose }) => {
     const { items, clearCart } = useCartStore();
-    const { user } = useAuthStore();
+    const { user, updateUser } = useAuthStore();
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
     const [orderSuccess, setOrderSuccess] = useState<any>(null);
+    const [paymentMethod, setPaymentMethod] = useState<'midtrans' | 'wallet'>('midtrans');
 
     const total = items.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+    const hasSufficientBalance = user?.balance !== undefined && user.balance >= total;
 
     const handleCheckout = async () => {
         if (!user) {
-            setError("Please login to proceed with checkout.");
+            toast.error("Please login to proceed with checkout.");
             return;
         }
 
         setLoading(true);
-        setError(null);
 
         try {
             const orderRequest = {
-                productId: items[0].id, // For simplicity in this mock, we use the first item
-                quantity: items[0].quantity,
-                shippingAddress: "Indramayu, Jawa Barat" // Mocked address
+                shippingAddress: "Indramayu, Jawa Barat", // Mocked address
+                items: items.map(item => ({
+                    productId: item.id,
+                    quantity: item.quantity
+                }))
             };
 
             const response = await axios.post('/orders/checkout', orderRequest);
             if (response.data.success) {
-                setOrderSuccess(response.data.data);
-                clearCart();
+                const order = response.data.data;
 
-                // In real integration, we would trigger Midtrans Snap here
-                if (response.data.data.midtransUrl) {
-                    setTimeout(() => {
-                        window.open(response.data.data.midtransUrl, '_blank');
-                    }, 2000);
+                if (paymentMethod === 'wallet') {
+                    try {
+                        const walletRes = await axios.post(`/orders/${order.id}/pay-wallet`);
+                        if (walletRes.data.success) {
+                            setOrderSuccess(walletRes.data.data);
+                            clearCart();
+                            toast.success("Payment successful via CRONOS Wallet!");
+
+                            // Refresh balance
+                            const balanceRes = await axios.get('/wallet/balance');
+                            if (balanceRes.data.success) {
+                                updateUser({ ...user, balance: balanceRes.data.data });
+                            }
+                        }
+                    } catch (walletErr: any) {
+                        toast.error(walletErr.response?.data?.message || "Wallet payment failed. Please use Midtrans.");
+                        setOrderSuccess(order);
+                        clearCart();
+                    }
+                } else {
+                    setOrderSuccess(order);
+                    clearCart();
+                    if (order.midtransUrl) {
+                        setTimeout(() => {
+                            window.open(order.midtransUrl, '_blank');
+                        }, 2000);
+                    }
                 }
             } else {
-                setError(response.data.message || "Failed to process order.");
+                toast.error(response.data.message || "Failed to process order.");
             }
         } catch (err: any) {
-            setError(err.response?.data?.message || "An error occurred during checkout.");
+            toast.error(err.response?.data?.message || "An error occurred during checkout.");
         } finally {
             setLoading(false);
         }
@@ -82,24 +106,39 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose }) => {
                     </button>
                 </div>
 
-                <div className="p-8 max-h-[60vh] overflow-y-auto">
+                <div className="p-8 max-h-[70vh] overflow-y-auto">
                     {orderSuccess ? (
                         <div className="text-center py-10 space-y-6">
                             <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
                                 <CheckCircle2 className="w-12 h-12" />
                             </div>
                             <h3 className="text-2xl font-bold text-gray-900">Order Placed!</h3>
-                            <p className="text-gray-500 font-medium">Your order #{orderSuccess.id.substring(0, 8).toUpperCase()} has been created. Redirecting to payment...</p>
-                            <button onClick={onClose} className="btn-outline w-full py-3">Close</button>
+                            <p className="text-gray-500 font-medium">Your order #{orderSuccess.id.substring(0, 8).toUpperCase()} has been created.</p>
+
+                            <div className="bg-primary-50 p-6 rounded-[32px] border border-primary-100 space-y-4">
+                                <p className="text-xs text-primary-900 font-bold leading-relaxed">
+                                    {paymentMethod === 'wallet'
+                                        ? "Your transaction has been finalized on the blockchain. Thank you for using CRONOS Wallet."
+                                        : "We are redirecting you to Midtrans to complete your payment. Please keep this tab open until the transaction is finished."}
+                                </p>
+                            </div>
+
+                            <button onClick={onClose} className="w-full py-4 bg-slate-100 hover:bg-slate-200 rounded-2xl font-bold text-slate-800 transition-colors">
+                                Return to Shop
+                            </button>
                         </div>
                     ) : (
                         <>
                             <div className="space-y-4 mb-8">
                                 {items.map((item) => (
-                                    <div key={item.id} className="flex justify-between items-center p-4 bg-primary-50/30 rounded-2xl border border-primary-50">
+                                    <div key={item.id} className="flex justify-between items-center p-4 bg-primary-50/10 rounded-2xl border border-primary-50">
                                         <div className="flex items-center gap-4">
                                             <div className="w-12 h-12 bg-white rounded-xl overflow-hidden shadow-sm">
-                                                <img src={item.images[0]} alt={item.title} className="w-full h-full object-cover" />
+                                                <img
+                                                    src={item.images?.[0] || "https://images.unsplash.com/photo-1559742811-8242895276c0"}
+                                                    alt={item.title}
+                                                    className="w-full h-full object-cover"
+                                                />
                                             </div>
                                             <div>
                                                 <p className="font-bold text-gray-900 text-sm line-clamp-1">{item.title}</p>
@@ -111,26 +150,42 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose }) => {
                                 ))}
                             </div>
 
-                            {error && (
-                                <div className="bg-red-50 border-l-4 border-red-500 p-4 rounded-xl flex items-center gap-3 mb-6">
-                                    <AlertCircle className="text-red-500 w-5 h-5 flex-shrink-0" />
-                                    <p className="text-xs text-red-700 font-bold">{error}</p>
+                            <div className="space-y-4 mb-8">
+                                <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 italic">Select Payment Method</h4>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <button
+                                        onClick={() => setPaymentMethod('midtrans')}
+                                        className={`p-5 rounded-2xl border-2 transition-all text-left flex flex-col gap-2 ${paymentMethod === 'midtrans' ? 'border-primary-600 bg-primary-50/50' : 'border-slate-100 hover:border-slate-200'}`}
+                                    >
+                                        <CreditCard className={`w-5 h-5 ${paymentMethod === 'midtrans' ? 'text-primary-600' : 'text-slate-400'}`} />
+                                        <span className={`text-[10px] font-black uppercase tracking-widest ${paymentMethod === 'midtrans' ? 'text-primary-900' : 'text-slate-500'}`}>Midtrans / Bank</span>
+                                    </button>
+                                    <button
+                                        onClick={() => setPaymentMethod('wallet')}
+                                        className={`p-5 rounded-2xl border-2 transition-all text-left flex flex-col gap-2 ${paymentMethod === 'wallet' ? 'border-primary-600 bg-primary-50/50' : 'border-slate-100 hover:border-slate-200'}`}
+                                    >
+                                        <Wallet className={`w-5 h-5 ${paymentMethod === 'wallet' ? 'text-primary-600' : 'text-slate-400'}`} />
+                                        <span className={`text-[10px] font-black uppercase tracking-widest ${paymentMethod === 'wallet' ? 'text-primary-900' : 'text-slate-500'}`}>CRONOS Wallet</span>
+                                        {user && (
+                                            <span className="text-[9px] font-bold text-slate-400">Balance: Rp{user.balance?.toLocaleString()}</span>
+                                        )}
+                                    </button>
                                 </div>
-                            )}
+                            </div>
 
-                            <div className="bg-gray-900 rounded-3xl p-6 text-white space-y-4">
-                                <div className="flex justify-between items-center text-sm font-medium text-gray-400">
+                            <div className="bg-slate-900 rounded-[32px] p-8 text-white space-y-4 shadow-2xl shadow-slate-900/10">
+                                <div className="flex justify-between items-center text-sm font-medium text-slate-400">
                                     <span>Subtotal</span>
                                     <span>Rp{total.toLocaleString()}</span>
                                 </div>
-                                <div className="flex justify-between items-center text-sm font-medium text-gray-400">
-                                    <span>Shipping (Verified)</span>
-                                    <span className="text-green-400 italic">FREE</span>
+                                <div className="flex justify-between items-center text-sm font-medium text-slate-400">
+                                    <span>Eco-Tax Mitigation</span>
+                                    <span className="text-green-400 font-bold uppercase text-[10px] tracking-widest">FREE</span>
                                 </div>
                                 <div className="h-px bg-white/10" />
-                                <div className="flex justify-between items-center">
-                                    <span className="font-bold">Total Amount</span>
-                                    <span className="text-2xl font-black text-primary-400">Rp{total.toLocaleString()}</span>
+                                <div className="flex justify-between items-baseline">
+                                    <span className="text-xs font-bold uppercase tracking-widest text-slate-400">Grand Total</span>
+                                    <span className="text-3xl font-black text-primary-400 italic">Rp {total.toLocaleString()}</span>
                                 </div>
                             </div>
                         </>
@@ -141,21 +196,25 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose }) => {
                     <div className="p-8 bg-gray-50/50 border-t border-gray-100">
                         <button
                             onClick={handleCheckout}
-                            disabled={loading || items.length === 0}
-                            className="w-full btn-primary py-4 rounded-2xl flex items-center justify-center gap-3 shadow-xl shadow-primary-200 disabled:opacity-50"
+                            disabled={loading || items.length === 0 || (paymentMethod === 'wallet' && !hasSufficientBalance)}
+                            className="w-full btn-primary py-5 rounded-2xl flex items-center justify-center gap-4 shadow-2xl shadow-primary-900/10 disabled:opacity-50 active:scale-95 transition-all transition-transform"
                         >
                             {loading ? (
                                 <Loader2 className="w-6 h-6 animate-spin" />
                             ) : (
                                 <>
-                                    <CreditCard className="w-6 h-6" />
-                                    <span className="font-bold">Pay with Midtrans</span>
+                                    {paymentMethod === 'wallet' ? <Wallet className="w-6 h-6" /> : <CreditCard className="w-6 h-6" />}
+                                    <span className="font-black uppercase tracking-[0.1em] text-sm">
+                                        {paymentMethod === 'wallet'
+                                            ? (!hasSufficientBalance ? "Insufficient Balance" : "Confirm Wallet Payment")
+                                            : "Proceed to Midtrans"}
+                                    </span>
                                     <ArrowRight className="w-5 h-5 ml-auto" />
                                 </>
                             )}
                         </button>
-                        <p className="text-center text-[10px] text-gray-400 font-bold uppercase tracking-widest mt-4">
-                            Secured by Midtrans Snap API • Standard SSL
+                        <p className="text-center text-[10px] text-gray-400 font-black uppercase tracking-[0.3em] mt-6 italic">
+                            {paymentMethod === 'wallet' ? "Decentralized Transaction Sync Enabled" : "Secured by Midtrans Snap API"}
                         </p>
                     </div>
                 )}

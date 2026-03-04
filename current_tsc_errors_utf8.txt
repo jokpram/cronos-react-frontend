@@ -1,0 +1,49 @@
+﻿node.exe : 
+(node:26596) 
+ExperimentalWarning: 
+CommonJS module C:\Use
+rs\ASUS\AppData\Roamin
+g\npm\node_modules\npm
+\node_modules\debug\sr
+c\node.js is loading 
+ES Module C:\Users\ASU
+S\AppData\Roaming\npm\
+node_modules\npm\node_
+modules\supports-color
+\index.js using 
+require().
+At C:\Program Files\no
+dejs\npx.ps1:29 char:3
++   & $NODE_EXE 
+$NPX_CLI_JS $args
++   ~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~
+    + CategoryInfo    
+          : NotSpeci  
+  fied: ((node:2659   
+ 6) Ex...sing requ    
+ire().:String) []    
+, RemoteException
+    + FullyQualifiedE 
+   rrorId : NativeCo  
+  mmandError
+ 
+Support for loading 
+ES Module in 
+require() is an 
+experimental feature 
+and might change at 
+any time
+(Use `node 
+--trace-warnings ...` 
+to show where the 
+warning was created)
+src/components/CallManager.tsx(14,52): error TS6133: 'user' is declared but its value is never read.
+src/pages/ProfilePage.tsx(3,33): error TS6133: 'ImageIcon' is declared but its value is never read.
+src/pages/ProfilePage.tsx(3,44): error TS6133: 'Users' is declared but its value is never read.
+src/pages/ProfilePage.tsx(3,51): error TS6133: 'UserPlus' is declared but its value is never read.
+src/pages/ProfilePage.tsx(3,61): error TS6133: 'Heart' is declared but its value is never read.
+src/pages/ProfilePage.tsx(3,68): error TS6133: 'X' is declared but its value is never read.
+src/pages/ProfilePage.tsx(6,1): error TS6133: 'motion' is declared but its value is never read.
+src/pages/ProfilePage.tsx(9,19): error TS2339: Property 'checkAuth' does not exist on type 'AuthState'.
+src/pages/ProfilePage.tsx(154,43): error TS2551: Property 'role' does not exist on type 'User'. Did you mean 'roles'?

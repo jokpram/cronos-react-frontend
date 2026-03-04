@@ -7,21 +7,22 @@ import {
     Filter,
     Star,
     ShieldCheck,
-    ArrowRight,
     ShoppingBag,
-    LayoutGrid,
     Truck,
     Clock,
     CheckCircle2
 } from 'lucide-react';
 import { useCartStore } from '../store/useCartStore';
 import CheckoutModal from '../components/CheckoutModal';
+import { useAuthStore } from '../store/useAuthStore';
+import ProductReviewModal from '../components/ProductReviewModal';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguageStore } from '../store/useLanguageStore';
 
 const ShopPage: React.FC = () => {
     const { t } = useLanguageStore();
     const [isCheckoutOpen, setIsCheckoutOpen] = React.useState(false);
+    const [selectedProductReview, setSelectedProductReview] = React.useState<any>(null);
     const addItem = useCartStore((state) => state.addItem);
     const cartItems = useCartStore((state) => state.items);
 
@@ -34,42 +35,67 @@ const ShopPage: React.FC = () => {
 
     return (
         <div className="bg-slate-50 min-h-screen pb-32 selection:bg-primary-200">
-            {/* Immersive Header */}
-            <section className="relative pt-20 pb-24 overflow-hidden mesh-gradient border-b border-white">
+            {/* Immersive Modern Header */}
+            <section className="relative pt-32 pb-32 overflow-hidden bg-slate-900">
+                {/* Dynamic Background Elements */}
+                <div className="absolute top-0 right-0 w-full h-full overflow-hidden pointer-events-none">
+                    <div className="absolute -top-[20%] -right-[10%] w-[70%] h-[70%] rounded-full bg-primary-600/20 blur-[120px] mix-blend-screen animate-pulse" />
+                    <div className="absolute bottom-[10%] -left-[10%] w-[50%] h-[50%] rounded-full bg-blue-600/20 blur-[100px] mix-blend-screen" />
+                    <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10 mix-blend-overlay" />
+                </div>
+
                 <div className="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
-                    <div className="flex flex-col md:flex-row md:items-end justify-between gap-10">
+                    <div className="flex flex-col md:flex-row md:items-end justify-between gap-12">
                         <motion.div
-                            initial={{ opacity: 0, y: 30 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.8 }}
+                            initial={{ opacity: 0, x: -50 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ duration: 0.8, ease: "easeOut" }}
+                            className="max-w-2xl"
                         >
-                            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900 text-white font-black text-[10px] uppercase tracking-[0.2em] mb-6 shadow-xl shadow-slate-900/10">
-                                <LayoutGrid className="w-3 h-3" />
-                                <span>{t.shop.badge}</span>
+                            <div className="inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-white/10 backdrop-blur-md border border-white/10 text-white font-black text-[10px] uppercase tracking-[0.3em] mb-8 shadow-2xl">
+                                <span className="relative flex h-2 w-2">
+                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-400 opacity-75"></span>
+                                    <span className="relative inline-flex rounded-full h-2 w-2 bg-primary-500"></span>
+                                </span>
+                                {t.shop.badge}
                             </div>
-                            <h1 className="text-glow-primary">{t.shop.title} <br /> <span className="text-primary-600">{t.shop.titleAccent}</span></h1>
+                            <h1 className="text-6xl md:text-8xl font-black text-white tracking-tighter leading-[1.1] mb-6">
+                                {t.shop.title} <br />
+                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary-400 to-blue-400">
+                                    {t.shop.titleAccent || 'Premium'}
+                                </span>
+                            </h1>
+                            <p className="text-slate-400 text-lg font-medium max-w-xl leading-relaxed">
+                                Discover the finest, blockchain-verified seafood sourced directly from our sustainable smart farms.
+                            </p>
                         </motion.div>
 
                         <motion.div
-                            initial={{ opacity: 0, scale: 0.95 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            transition={{ delay: 0.2 }}
-                            className="flex gap-4 w-full md:w-auto"
+                            initial={{ opacity: 0, y: 30 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.3, duration: 0.8 }}
+                            className="flex flex-col sm:flex-row gap-4 w-full md:w-auto mt-8 md:mt-0"
                         >
-                            <div className="relative flex-1 md:min-w-[400px]">
-                                <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5 font-black" />
-                                <input
-                                    type="text"
-                                    placeholder={t.shop.searchPlaceholder}
-                                    className="w-full bg-white/80 backdrop-blur-xl border border-white rounded-[28px] py-6 pl-14 pr-10 text-slate-900 font-bold outline-none focus:ring-4 focus:ring-primary-500/20 transition-all shadow-xl shadow-slate-100/50"
-                                />
+                            <div className="relative flex-1 md:min-w-[360px] group">
+                                <div className="absolute inset-0 bg-gradient-to-r from-primary-600 to-blue-600 rounded-3xl blur opacity-20 group-focus-within:opacity-50 transition-opacity duration-500" />
+                                <div className="relative">
+                                    <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5 font-black group-focus-within:text-primary-500 transition-colors" />
+                                    <input
+                                        type="text"
+                                        placeholder={t.shop.searchPlaceholder}
+                                        className="w-full bg-slate-800/80 backdrop-blur-xl border border-white/10 rounded-3xl py-5 pl-16 pr-8 text-white font-bold outline-none focus:ring-2 focus:ring-primary-500/50 transition-all placeholder:text-slate-500"
+                                    />
+                                </div>
                             </div>
-                            <button className="bg-white p-6 rounded-[28px] border border-white shadow-xl text-slate-400 hover:text-primary-600 transition-all active:scale-95 group">
-                                <Filter className="w-6 h-6 group-hover:rotate-90 transition-transform duration-500" />
+                            <button className="bg-slate-800/80 backdrop-blur-xl p-5 rounded-3xl border border-white/10 text-slate-300 hover:text-white hover:bg-slate-700 hover:border-white/20 transition-all active:scale-95 flex items-center justify-center min-w-[64px] group shadow-xl">
+                                <Filter className="w-5 h-5 group-hover:rotate-180 transition-transform duration-700" />
                             </button>
                         </motion.div>
                     </div>
                 </div>
+
+                {/* Decorative Bottom Divider */}
+                <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
             </section>
 
             {/* Main Shop Interface */}
@@ -134,48 +160,87 @@ const ShopPage: React.FC = () => {
                                         initial={{ opacity: 0, y: 40 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         transition={{ delay: idx * 0.1 }}
-                                        className="card-premium flex flex-col group p-2 overflow-hidden"
+                                        className="bg-white rounded-[40px] p-3 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_20px_50px_rgba(0,0,0,0.1)] border border-slate-100 transition-all duration-500 group flex flex-col hover:-translate-y-2"
                                     >
-                                        <div className="h-72 relative overflow-hidden rounded-[40px] shadow-inner">
+                                        <div className="h-[320px] relative overflow-hidden rounded-[32px] shadow-inner bg-slate-100">
                                             <img
-                                                src={product.images[0] || "https://images.unsplash.com/photo-1559742811-8242895276c0"}
+                                                src={product.images?.[0] || "https://images.unsplash.com/photo-1559742811-8242895276c0?auto=format&fit=crop&q=80&w=1000"}
                                                 alt={product.title}
-                                                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000 grayscale group-hover:grayscale-0"
+                                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000 ease-in-out"
                                             />
-                                            <div className="absolute top-6 left-6 flex flex-col gap-3">
-                                                <span className="bg-white/90 backdrop-blur-xl px-4 py-2 rounded-2xl text-[9px] font-black text-slate-900 uppercase tracking-widest flex items-center gap-2 shadow-xl ring-1 ring-white">
-                                                    <ShieldCheck className="w-3 h-3 text-primary-600" /> {t.shop.verified}
-                                                </span>
+                                            {/* Gradient Overlay */}
+                                            <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+
+                                            <div className="absolute top-5 left-5 flex flex-col gap-3 z-10">
+                                                <motion.span
+                                                    whileHover={{ scale: 1.05 }}
+                                                    className="bg-white/95 backdrop-blur-xl px-4 py-2.5 rounded-2xl text-[10px] font-black text-slate-900 uppercase tracking-widest flex items-center gap-2 shadow-xl border border-white/50"
+                                                >
+                                                    <ShieldCheck className="w-4 h-4 text-primary-600" />
+                                                    {product.batch ? t.shop.verified : 'Origin Unknown'}
+                                                </motion.span>
                                             </div>
-                                            <div className="absolute bottom-6 right-6 h-12 w-12 bg-white/90 backdrop-blur-xl rounded-2xl flex items-center justify-center text-yellow-500 shadow-2xl ring-1 ring-white group-hover:rotate-12 transition-transform">
-                                                <Star className="w-6 h-6 fill-current" />
+
+                                            <div className="absolute top-5 right-5 z-10">
+                                                <button
+                                                    onClick={(e) => { e.preventDefault(); setSelectedProductReview(product); }}
+                                                    className="h-14 bg-white/95 backdrop-blur-xl rounded-2xl flex items-center gap-2 px-4 shadow-xl border border-white/50 hover:bg-white hover:scale-105 transition-all duration-300 active:scale-95 group/star"
+                                                >
+                                                    <Star className="w-5 h-5 text-amber-400 fill-amber-400 group-hover/star:animate-pulse" />
+                                                    <span className="font-black text-slate-900 text-sm">{product.averageRating?.toFixed(1) || '0.0'}</span>
+                                                    <span className="text-[10px] text-slate-400 font-bold">({product.reviewCount || 0})</span>
+                                                </button>
                                             </div>
+
+                                            {/* Stock Badge overlay */}
+                                            {product.stock > 0 && (
+                                                <div className="absolute bottom-5 left-5 z-10 translate-y-10 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500">
+                                                    <span className="bg-slate-900/80 backdrop-blur-md px-4 py-2 rounded-xl text-[10px] font-black text-white uppercase tracking-widest border border-white/10">
+                                                        {product.stock} kg in stock
+                                                    </span>
+                                                </div>
+                                            )}
                                         </div>
 
-                                        <div className="p-8 pb-10 flex-1 flex flex-col">
-                                            <div className="flex justify-between items-start mb-6">
-                                                <div>
-                                                    <h3 className="text-2xl font-black text-slate-900 line-clamp-1 group-hover:text-primary-600 transition-colors uppercase tracking-tight">{product.title}</h3>
-                                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">{t.shop.grade}: {product.grade || 'Export Quality'}</p>
+                                        <div className="p-8 pb-6 flex-1 flex flex-col relative z-20 bg-white rounded-b-[40px]">
+                                            <div className="flex justify-between items-start mb-4">
+                                                <div className="w-full">
+                                                    <div className="flex items-center justify-between mb-2">
+                                                        <p className="text-[10px] font-black justify-self-start text-primary-600 bg-primary-50 px-3 py-1 rounded-lg uppercase tracking-widest">
+                                                            {product.grade || 'Export Grade'}
+                                                        </p>
+                                                        {product.batch && (
+                                                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest text-right truncate max-w-[120px]">
+                                                                Batch: {product.batch.species}
+                                                            </p>
+                                                        )}
+                                                    </div>
+                                                    <h3 className="text-2xl font-black text-slate-900 line-clamp-1 group-hover:text-primary-600 transition-colors tracking-tight mt-2">{product.title}</h3>
                                                 </div>
                                             </div>
-                                            <p className="text-slate-500 text-sm font-medium line-clamp-2 mb-10 leading-relaxed">{product.description}</p>
+                                            <p className="text-slate-500 text-sm font-medium line-clamp-2 leading-relaxed flex-grow">{product.description}</p>
+
+                                            <div className="min-h-[1px] w-full bg-slate-100 my-6" />
 
                                             <div className="flex items-end justify-between mt-auto">
                                                 <div>
                                                     <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">{t.shop.pricePerKg}</p>
-                                                    <p className="text-3xl font-black text-slate-900 italic">Rp {product.price.toLocaleString()}</p>
+                                                    <p className="text-3xl font-black text-slate-900 tracking-tighter shrink-0 flex items-baseline gap-1">
+                                                        <span className="text-lg text-slate-400 font-bold">Rp</span>
+                                                        {product.price.toLocaleString()}
+                                                    </p>
                                                 </div>
-                                                <div className="flex gap-4">
-                                                    <button
-                                                        onClick={() => addItem(product)}
-                                                        className="w-16 h-16 rounded-2xl bg-slate-900 text-white flex items-center justify-center hover:bg-primary-600 active:scale-90 transition-all shadow-xl shadow-slate-900/10"
-                                                    >
-                                                        <ShoppingCart className="w-6 h-6" />
-                                                    </button>
-                                                    <button className="w-16 h-16 rounded-2xl bg-white border border-slate-100 text-slate-400 flex items-center justify-center hover:bg-slate-50 transition-all">
-                                                        <ArrowRight className="w-6 h-6" />
-                                                    </button>
+                                                <div className="flex gap-3">
+                                                    {useAuthStore.getState().user?.roles.includes('ROLE_KONSUMEN') && (
+                                                        <motion.button
+                                                            whileHover={{ scale: 1.05 }}
+                                                            whileTap={{ scale: 0.95 }}
+                                                            onClick={(e) => { e.preventDefault(); addItem(product); }}
+                                                            className="h-16 w-16 rounded-[20px] bg-slate-900 text-white flex items-center justify-center hover:bg-primary-600 transition-colors shadow-xl shadow-slate-900/20 group/btn"
+                                                        >
+                                                            <ShoppingCart className="w-6 h-6 group-hover/btn:animate-bounce" />
+                                                        </motion.button>
+                                                    )}
                                                 </div>
                                             </div>
                                         </div>
@@ -220,6 +285,12 @@ const ShopPage: React.FC = () => {
             <CheckoutModal
                 isOpen={isCheckoutOpen}
                 onClose={() => setIsCheckoutOpen(false)}
+            />
+
+            <ProductReviewModal
+                isOpen={!!selectedProductReview}
+                onClose={() => setSelectedProductReview(null)}
+                product={selectedProductReview}
             />
         </div>
     );

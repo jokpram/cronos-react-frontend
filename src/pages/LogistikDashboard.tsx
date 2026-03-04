@@ -18,7 +18,7 @@ import { motion } from 'framer-motion';
 import MapComponent from '../components/MapComponent';
 import { useLanguageStore } from '../store/useLanguageStore';
 
-const LogistikDashboard: React.FC = () => {
+const LogistikDashboard: React.FC<{ view?: string }> = ({ view: _view }) => {
     const { t } = useLanguageStore();
     const { data: deliveriesResponse, isLoading } = useQuery({
         queryKey: ['my-deliveries'],
@@ -68,12 +68,12 @@ const LogistikDashboard: React.FC = () => {
                                             </div>
                                             <div>
                                                 <p className="font-black text-2xl text-slate-900 leading-tight">Order #{delivery.orderId?.substring(0, 8) || 'ORD-NEW'}</p>
-                                                <p className="text-sm text-slate-400 font-bold uppercase tracking-wider mt-1">{delivery.status.replace(/_/g, ' ')}</p>
+                                                <p className="text-sm text-slate-400 font-bold uppercase tracking-wider mt-1">{delivery.status?.replace(/_/g, ' ') || 'PENDING'}</p>
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-3">
                                             <span className="bg-blue-500 text-white px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-[0.2em] shadow-lg shadow-blue-500/20">
-                                                {delivery.status.replace(/_/g, ' ')}
+                                                {delivery.status?.replace(/_/g, ' ') || 'PENDING'}
                                             </span>
                                         </div>
                                     </div>
@@ -84,21 +84,21 @@ const LogistikDashboard: React.FC = () => {
                                                 <MapPin className="w-4 h-4" />
                                                 <p className="text-[10px] font-black uppercase tracking-widest">{t.logistik.currentNode}</p>
                                             </div>
-                                            <p className="text-lg font-black text-slate-900">Cipali KM 102</p>
+                                            <p className="text-lg font-black text-slate-900">{delivery.currentLocation || 'N/A'}</p>
                                         </div>
                                         <div className="bg-slate-50 p-6 rounded-[32px] border border-white space-y-2">
                                             <div className="flex items-center gap-2 text-blue-500">
                                                 <Thermometer className="w-4 h-4" />
                                                 <p className="text-[10px] font-black uppercase tracking-widest">{t.logistik.coldChain}</p>
                                             </div>
-                                            <p className="text-lg font-black text-slate-900">-2.4°C <span className="text-xs text-green-500 ml-1 font-bold">STABLE</span></p>
+                                            <p className="text-lg font-black text-slate-900">{delivery.coldStorageTemperature || '0'}°C <span className="text-xs text-green-500 ml-1 font-bold">STABLE</span></p>
                                         </div>
                                         <div className="bg-slate-50 p-6 rounded-[32px] border border-white space-y-2">
                                             <div className="flex items-center gap-2 text-orange-500">
                                                 <Clock className="w-4 h-4" />
                                                 <p className="text-[10px] font-black uppercase tracking-widest">{t.logistik.etaWindow}</p>
                                             </div>
-                                            <p className="text-lg font-black text-slate-900">14:45 PM</p>
+                                            <p className="text-lg font-black text-slate-900">{delivery.createdAt ? new Date(delivery.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'N/A'}</p>
                                         </div>
                                     </div>
 

@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import Navbar from './components/Navbar';
 import LandingPage from './pages/LandingPage';
@@ -11,6 +11,7 @@ import DashboardLayout from './components/DashboardLayout';
 import ProtectedRoute from './components/ProtectedRoute';
 import DashboardDispatcher from './components/DashboardDispatcher';
 import ChatFloatingUI from './components/ChatFloatingUI';
+import NotFoundPage from './pages/NotFoundPage';
 import { Toaster } from 'react-hot-toast';
 import './index.css';
 
@@ -43,7 +44,7 @@ function App() {
               } />
 
               <Route path="/dashboard/batches" element={
-                <ProtectedRoute roles={['PETAMBAK', 'ADMIN']}>
+                <ProtectedRoute roles={['PETAMBAK']}>
                   <DashboardLayout>
                     <DashboardDispatcher />
                   </DashboardLayout>
@@ -51,7 +52,7 @@ function App() {
               } />
 
               <Route path="/dashboard/deliveries" element={
-                <ProtectedRoute roles={['LOGISTIK', 'ADMIN']}>
+                <ProtectedRoute roles={['LOGISTIK']}>
                   <DashboardLayout>
                     <DashboardDispatcher />
                   </DashboardLayout>
@@ -66,8 +67,64 @@ function App() {
                 </ProtectedRoute>
               } />
 
+              <Route path="/dashboard/chat" element={
+                <ProtectedRoute>
+                  <DashboardLayout>
+                    <DashboardDispatcher />
+                  </DashboardLayout>
+                </ProtectedRoute>
+              } />
+
+              <Route path="/dashboard/reports" element={
+                <ProtectedRoute roles={['ADMIN']}>
+                  <DashboardLayout>
+                    <DashboardDispatcher />
+                  </DashboardLayout>
+                </ProtectedRoute>
+              } />
+
+              <Route path="/dashboard/settings" element={
+                <ProtectedRoute>
+                  <DashboardLayout>
+                    <DashboardDispatcher />
+                  </DashboardLayout>
+                </ProtectedRoute>
+              } />
+
+              <Route path="/dashboard/profile" element={
+                <ProtectedRoute>
+                  <DashboardLayout>
+                    <DashboardDispatcher />
+                  </DashboardLayout>
+                </ProtectedRoute>
+              } />
+
+              <Route path="/dashboard/feed" element={
+                <ProtectedRoute>
+                  <DashboardLayout>
+                    <DashboardDispatcher />
+                  </DashboardLayout>
+                </ProtectedRoute>
+              } />
+
+              <Route path="/dashboard/wallet" element={
+                <ProtectedRoute roles={['KONSUMEN']}>
+                  <DashboardLayout>
+                    <DashboardDispatcher />
+                  </DashboardLayout>
+                </ProtectedRoute>
+              } />
+
+              <Route path="/dashboard/validation" element={
+                <ProtectedRoute roles={['ADMIN']}>
+                  <DashboardLayout>
+                    <DashboardDispatcher />
+                  </DashboardLayout>
+                </ProtectedRoute>
+              } />
+
               {/* Catch-all */}
-              <Route path="*" element={<Navigate to="/" replace />} />
+              <Route path="*" element={<><Navbar /><NotFoundPage /></>} />
             </Routes>
           </AnimatePresence>
           <ChatFloatingUI />

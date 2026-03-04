@@ -5,6 +5,7 @@ import { useAuthStore } from '../store/useAuthStore';
 import { useLanguageStore } from '../store/useLanguageStore';
 import { motion, AnimatePresence } from 'framer-motion';
 import LanguageSwitcher from './LanguageSwitcher';
+import { toast } from 'react-hot-toast';
 
 const Navbar: React.FC = () => {
     const [isOpen, setIsOpen] = React.useState(false);
@@ -14,9 +15,14 @@ const Navbar: React.FC = () => {
 
     const navLinks = [
         { name: t.nav.traceability, path: '/traceability', icon: ShieldCheck },
-        { name: t.nav.marketplace, path: '/shop', icon: ShoppingCart },
+        {
+            name: t.nav.marketplace,
+            path: '/shop',
+            icon: ShoppingCart,
+            show: !user || user.roles.includes('ROLE_KONSUMEN')
+        },
         { name: t.nav.features, path: '/features', icon: ShieldCheck },
-    ];
+    ].filter(link => link.show !== false);
 
     return (
         <nav className="fixed top-0 left-0 right-0 z-[100] px-6 py-6 pointer-events-none">
@@ -60,7 +66,7 @@ const Navbar: React.FC = () => {
                                 {t.nav.console}
                             </Link>
                             <button
-                                onClick={logout}
+                                onClick={() => { logout(); toast.success('Logged out successfully'); }}
                                 className="p-3 text-slate-400 hover:text-red-500 transition-colors"
                             >
                                 <X className="h-5 w-5" />
@@ -115,7 +121,7 @@ const Navbar: React.FC = () => {
                                     <Link to="/dashboard" onClick={() => setIsOpen(false)} className="block p-5 rounded-3xl bg-slate-900 text-white font-black uppercase tracking-widest text-center shadow-2xl">
                                         {t.nav.openDashboard}
                                     </Link>
-                                    <button onClick={() => { logout(); setIsOpen(false); }} className="w-full p-5 rounded-3xl text-red-500 font-black uppercase tracking-widest text-xs">
+                                    <button onClick={() => { logout(); toast.success('Logged out successfully'); setIsOpen(false); }} className="w-full p-5 rounded-3xl text-red-500 font-black uppercase tracking-widest text-xs">
                                         {t.nav.signOut}
                                     </button>
                                 </>

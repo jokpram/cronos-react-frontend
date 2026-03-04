@@ -21,6 +21,7 @@ const ChatFloatingUI: React.FC = () => {
     const { user, token } = useAuthStore();
     const stompClient = useRef<Client | null>(null);
     const scrollRef = useRef<HTMLDivElement>(null);
+    const recipientRef = useRef<any>(null);
 
     // 1. Fetch support contact (Admin)
     useEffect(() => {
@@ -29,10 +30,16 @@ const ChatFloatingUI: React.FC = () => {
                 const admins = res.data?.data || [];
                 if (admins.length > 0) {
                     setRecipient(admins[0]); // Pick first available admin for support
+                    recipientRef.current = admins[0];
                 }
             });
         }
     }, [token, recipient]);
+
+    // Update ref when recipient changes
+    useEffect(() => {
+        recipientRef.current = recipient;
+    }, [recipient]);
 
     // 2. Fetch history when opening chat with a recipient
     useEffect(() => {
@@ -49,15 +56,18 @@ const ChatFloatingUI: React.FC = () => {
 
     useEffect(() => {
         if (token && isOpen && !stompClient.current) {
-            const socket = new SockJS('http://localhost:9000/ws');
+            const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:9000/api';
+            const socketUrl = baseUrl.replace('/api', '/ws');
+            const socket = new SockJS(socketUrl);
             const client = new Client({
                 webSocketFactory: () => socket,
                 onConnect: () => {
                     console.log('Connected to WebSocket');
                     client.subscribe(`/user/${user?.email}/queue/messages`, (msg) => {
                         const newMsg = JSON.parse(msg.body);
-                        // Only add if it's from the current recipient
-                        if (newMsg.senderId === recipient?.id) {
+
+                        // Use recipientRef to check if message should be shown in current chat
+                        if (newMsg.senderId === recipientRef.current?.id) {
                             setMessages((prev) => [...prev, { ...newMsg, isMe: false }]);
                         }
                     });
@@ -76,7 +86,7 @@ const ChatFloatingUI: React.FC = () => {
                 stompClient.current = null;
             }
         };
-    }, [token, isOpen, user?.email, recipient]);
+    }, [token, isOpen, user?.email]); // Removed recipient dependency
 
     useEffect(() => {
         if (scrollRef.current) {

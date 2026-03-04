@@ -17,7 +17,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { useLanguageStore } from '../store/useLanguageStore';
 
-const KonsumenDashboard: React.FC = () => {
+const KonsumenDashboard: React.FC<{ view?: string }> = ({ view: _view }) => {
     const { t } = useLanguageStore();
     const { data: userOrdersResponse, isLoading } = useQuery({
         queryKey: ['my-orders'],
@@ -69,19 +69,19 @@ const KonsumenDashboard: React.FC = () => {
                                                 <ShoppingBag className="w-10 h-10" />
                                             </div>
                                             <div>
-                                                <p className="font-black text-3xl text-slate-900 tracking-tighter uppercase italic">Order #{order.id.substring(0, 8)}</p>
+                                                <p className="font-black text-3xl text-slate-900 tracking-tighter uppercase italic">Order #{order.id?.substring(0, 8) || 'N/A'}</p>
                                                 <div className="flex items-center gap-3 mt-1">
                                                     <span className={`text-[10px] font-black px-4 py-1 rounded-full uppercase tracking-widest ${order.status === 'PAID' ? 'bg-primary-900 text-primary-400 shadow-lg shadow-primary-900/20' : 'bg-slate-100 text-slate-400'
                                                         }`}>
-                                                        {order.status}
+                                                        {order.status || 'PENDING'}
                                                     </span>
-                                                    <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest">{new Date(order.createdAt).toLocaleDateString()}</span>
+                                                    <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest">{order.createdAt ? new Date(order.createdAt).toLocaleDateString() : 'N/A'}</span>
                                                 </div>
                                             </div>
                                         </div>
                                         <div className="bg-slate-50 p-6 rounded-[32px] border border-slate-100 text-right min-w-[200px]">
                                             <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 italic">{t.common.totalReserved}</p>
-                                            <p className="text-3xl font-black text-slate-900 tracking-tighter">Rp {order.totalAmount.toLocaleString()}</p>
+                                            <p className="text-3xl font-black text-slate-900 tracking-tighter">Rp {(order.totalAmount || 0).toLocaleString()}</p>
                                         </div>
                                     </div>
 

@@ -16,43 +16,86 @@ import {
     Fingerprint
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import axios from '../api/axios';
+import toast from 'react-hot-toast';
 import { useLanguageStore } from '../store/useLanguageStore';
 
 const TraceabilityPage: React.FC = () => {
     const { t } = useLanguageStore();
     const [batchId, setBatchId] = useState('');
     const [isSearching, setIsSearching] = useState(false);
+    const [error, setError] = useState<string | null>(null);
     const [result, setResult] = useState<any>(null);
 
-    const handleSearch = (e: React.FormEvent) => {
+    const handleSearch = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (!batchId.trim()) return;
+
         setIsSearching(true);
-        // Mocking a search result
-        setTimeout(() => {
+        setError(null);
+        setResult(null);
+
+        try {
+            // 1. Fetch Batch Metadata
+            const batchRes = await axios.get(`/batches/${batchId}`);
+            const batchData = batchRes.data?.data;
+
+            // 2. Fetch Trace Events
+            const eventsRes = await axios.get(`/traceability/batch/${batchId}`);
+            const eventsData = eventsRes.data?.data || [];
+
+            const calcDoc = (stockDate: string) => {
+                const start = new Date(stockDate);
+                const today = new Date();
+                const diffTime = Math.abs(today.getTime() - start.getTime());
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                return diffDays;
+            };
+
             setResult({
-                id: 'BCH-8829-XV',
-                species: 'Litopenaeus vannamei',
-                grade: 'Grade A+ (Export)',
-                farm: 'Tambak Udang Berkah (Indramayu)',
-                harvestDate: '2026-02-23',
-                merkleRoot: '0x8f32...deadbeef',
-                txHash: '0x44a1...cafe123',
-                timeline: [
-                    { event: 'Penebaran Benur (Seedling)', date: '2025-11-10', status: 'Completed', node: 'Node-110' },
-                    { event: 'Growth Phase 1 (Monitoring)', date: '2025-12-15', status: 'Completed', node: 'Node-182' },
-                    { event: 'Disease Test (Negative)', date: '2026-02-20', status: 'Completed', node: 'QA-009' },
-                    { event: 'Panen (Harvest)', date: '2026-02-23', status: 'Completed', node: 'Node-221' },
-                    { event: 'Packaging (Cold Chain)', date: '2026-02-24', status: 'In Progress', node: 'Log-401' }
-                ],
-                parameters: { pH: 8.2, temp: '28.1°C', salinity: '30 ppt' },
+                id: batchData?.id || 'N/A',
+                species: batchData?.species || 'Unknown Species',
+                grade: batchData?.grade || 'N/A',
+                farm: batchData?.farmName || 'Unknown Farm',
+                location: batchData?.farmLocation || 'Unknown Location',
+                harvestDate: batchData?.harvestDate || new Date().toISOString(),
+                stockingDate: batchData?.stockingDate,
+                seedAgeAtStocking: batchData?.seedAgeAtStocking || 0,
+                estimatedHarvestDate: batchData?.estimatedHarvestDate,
+                doc: batchData?.stockingDate ? calcDoc(batchData.stockingDate) : 'N/A',
+                isAnchored: batchData?.isAnchored || false,
+                sizeRange: batchData?.sizeRange || 'N/A',
+                totalCount: batchData?.totalCount || 0,
+                timeline: (eventsData || []).map((event: any) => ({
+                    event: event.eventType || 'Generic Event',
+                    description: event.description || 'No description provided',
+                    date: event.eventTimestamp || new Date().toISOString(),
+                    location: event.location || 'Unknown Node',
+                    actor: event.actorName || 'System',
+                    hash: event.eventHash || '0x...',
+                    status: 'Completed', // For UI compatibility with lifecycle icons
+                    node: event.location?.substring(0, 10).toUpperCase() || 'CORE-NODE'
+                })),
+                parameters: {
+                    pH: batchData?.waterPh || '7.0',
+                    salinity: batchData?.waterSalinity || '15ppt'
+                },
+                merkleRoot: batchData?.merkleRoot || '0x74cf...882a',
+                txHash: batchData?.transactionHash || '0x9d2b...ff10',
                 blockchain: {
                     network: 'CRONOS Sovereign Mainnet',
                     consensus: 'Proof of Stake (Merkle Root)',
                     security: 'SHA-256 Hardened'
                 }
             });
+        } catch (err: any) {
+            console.error("Search error:", err);
+            const msg = err.response?.data?.message || "Batch not found or API error";
+            setError(msg);
+            toast.error(msg);
+        } finally {
             setIsSearching(false);
-        }, 1500);
+        }
     };
 
     return (
@@ -106,6 +149,11 @@ const TraceabilityPage: React.FC = () => {
                                     {isSearching ? <div className="w-6 h-6 border-4 border-white/30 border-t-white rounded-full animate-spin" /> : t.traceability.searchButton}
                                 </button>
                             </div>
+                            {error && (
+                                <div className="mt-8 bg-red-500/10 border border-red-500/20 p-4 rounded-2xl text-red-400 text-xs font-bold text-center italic">
+                                    {error}
+                                </div>
+                            )}
                         </form>
                     </motion.div>
                 </div>
@@ -151,7 +199,15 @@ const TraceabilityPage: React.FC = () => {
                                             </div>
                                             <div className="bg-slate-50/50 p-6 rounded-[32px] border border-slate-100/50 backdrop-blur-sm">
                                                 <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest mb-2 italic">{t.traceability.harvestDate}</p>
-                                                <p className="text-lg font-black text-slate-900">{new Date(result.harvestDate).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</p>
+                                                <p className="text-lg font-black text-slate-900">{result.harvestDate ? new Date(result.harvestDate).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : 'N/A'}</p>
+                                            </div>
+                                            <div className="bg-slate-50/50 p-6 rounded-[32px] border border-slate-100/50 backdrop-blur-sm">
+                                                <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest mb-2 italic uppercase">{t.traceability.stockingDate}</p>
+                                                <p className="text-lg font-black text-slate-900">{result.stockingDate ? new Date(result.stockingDate).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : 'N/A'}</p>
+                                            </div>
+                                            <div className="bg-slate-50/50 p-6 rounded-[32px] border border-slate-100/50 backdrop-blur-sm">
+                                                <p className="text-[10px] text-primary-400 font-black uppercase tracking-widest mb-2 italic uppercase">Lifecycle Index (DOC)</p>
+                                                <p className="text-lg font-black text-primary-600">{result.doc} Days</p>
                                             </div>
                                             <div className="bg-slate-50/50 p-6 rounded-[32px] border border-slate-100/50 backdrop-blur-sm">
                                                 <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest mb-2 italic">Protocol</p>

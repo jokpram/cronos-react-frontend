@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Mail, Lock, UserPlus, Loader2, AlertCircle, User, Phone, Briefcase, CheckCircle2, Ship, ChevronRight } from 'lucide-react';
 import { register } from '../api/auth';
+import { toast } from 'react-hot-toast';
 import { useLanguageStore } from '../store/useLanguageStore';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -33,12 +34,15 @@ const RegisterPage: React.FC = () => {
             const response = await register(formData);
             if (response.success) {
                 setSuccess(true);
+                toast.success('Registration successful!');
                 setTimeout(() => navigate('/login'), 2000);
             } else {
                 setError(response.message || 'Registration failed');
+                toast.error(response.message || 'Registration failed');
             }
         } catch (err: any) {
             setError(err.response?.data?.message || 'Server synchronization error');
+            toast.error(err.response?.data?.message || 'Server synchronization error');
         } finally {
             setLoading(false);
         }

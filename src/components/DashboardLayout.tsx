@@ -13,7 +13,12 @@ import {
     Ship,
     Menu,
     X,
-    Bell
+    Bell,
+    Wallet,
+    ShieldCheck,
+    FileText,
+    User,
+    Activity
 } from 'lucide-react';
 import { useAuthStore } from '../store/useAuthStore';
 import { useLanguageStore } from '../store/useLanguageStore';
@@ -62,14 +67,24 @@ const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ children }) 
         '/dashboard/users': { title: t.dashboard.identityRegistry, subtitle: t.dashboard.identityRegistrySub },
         '/dashboard/chat': { title: t.dashboard.secureComms, subtitle: t.dashboard.secureCommsSub },
         '/dashboard/settings': { title: t.dashboard.systemConfig, subtitle: t.dashboard.systemConfigSub },
+        '/dashboard/reports': { title: 'System Reports', subtitle: 'Audit and analyze network performance and compliance' },
+        '/dashboard/validation': { title: 'Validation Center', subtitle: 'Verify and approve system-wide activities' },
+        '/dashboard/wallet': { title: 'Digital Wallet', subtitle: 'Manage your transactions and balances' },
+        '/dashboard/feed': { title: 'Social Feed', subtitle: 'Connect with the CRONOS community' },
+        '/dashboard/profile': { title: 'My Profile', subtitle: 'Manage your identity and preferences' },
     };
 
     const menuItems = [
         { to: '/dashboard', icon: LayoutDashboard, label: t.dashboard.overview },
-        { to: '/dashboard/batches', icon: Package, label: t.dashboard.myBatches, roles: ['PETAMBAK', 'ADMIN'] },
-        { to: '/dashboard/deliveries', icon: Truck, label: t.dashboard.shipments, roles: ['LOGISTIK', 'ADMIN'] },
+        { to: '/dashboard/batches', icon: Package, label: t.dashboard.myBatches, roles: ['PETAMBAK'] },
+        { to: '/dashboard/deliveries', icon: Truck, label: t.dashboard.shipments, roles: ['LOGISTIK'] },
+        { to: '/dashboard/validation', icon: ShieldCheck, label: 'Validation Center', roles: ['ADMIN'] },
+        { to: '/dashboard/reports', icon: FileText, label: 'System Reports', roles: ['ADMIN'] },
         { to: '/dashboard/users', icon: Users, label: t.dashboard.users, roles: ['ADMIN'] },
         { to: '/dashboard/chat', icon: MessageSquare, label: t.dashboard.messages },
+        { to: '/dashboard/wallet', icon: Wallet, label: 'Wallet', roles: ['KONSUMEN'] },
+        { to: '/dashboard/feed', icon: Activity, label: 'Social Feed' },
+        { to: '/dashboard/profile', icon: User, label: 'My Profile' },
         { to: '/dashboard/settings', icon: Settings, label: t.dashboard.settings },
     ];
 

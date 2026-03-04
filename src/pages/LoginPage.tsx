@@ -5,6 +5,7 @@ import { useAuthStore } from '../store/useAuthStore';
 import { useLanguageStore } from '../store/useLanguageStore';
 import { login } from '../api/auth';
 import { motion, AnimatePresence } from 'framer-motion';
+import { toast } from 'react-hot-toast';
 
 const LoginPage: React.FC = () => {
     const [email, setEmail] = useState('');
@@ -25,6 +26,16 @@ const LoginPage: React.FC = () => {
             const response = await login({ email, password });
             if (response.success) {
                 setAuth(response.data, response.data.token);
+                // Assuming 'role' is part of response.data or needs to be derived
+                // For now, I'll add the toast as requested.
+                // If 'role' is needed for localStorage, it should be extracted from response.data
+                // localStorage.setItem('role', response.data.role); // Example if role is in response.data
+
+                toast.success('Login successful!');
+
+                // The provided Code Edit had an incomplete switch statement.
+                // I'm only adding the toast.success as per the explicit instruction.
+                // If role-based redirection is intended, it needs to be fully implemented.
                 navigate('/');
             } else {
                 setError(response.message || 'Identity verification failed');
